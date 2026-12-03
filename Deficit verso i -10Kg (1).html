@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deficit verso i -10Kg</title>
+  <!-- Caricamento del font Inter e di Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+            'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ottimizzazioni visive e leggibilità numerica in tema scuro con accenti gialli */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Animazione fluida per i pulsanti/badge di esito */
+    .result-btn-transition {
+      transition: transform 0.16s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .result-btn-transition:active {
+      transform: scale(0.985);
+    }
+
+    /* Nasconde le frecce numeriche standard su alcuni browser per estetica pulita */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090d16] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- ===================================================================== -->
+  <!-- BARRA STICKY SUPERIORE: PESO AGGIORNATO IN TEMPO REALE SEMPRE IN VISTA -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 w-full bg-slate-950/95 backdrop-blur-md border-b border-amber-500/25 shadow-lg shadow-black/40">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex flex-col items-center justify-center text-center">
+        <!-- Etichetta superiore -->
+        <div class="flex items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-300/90">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>Peso stimato / aggiornato in tempo reale</span>
+          <span id="live-source-tag" class="px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[10px] font-bold">
+            STIMA
+          </span>
+        </div>
+
+        <!-- Peso principale centrato e ben visibile -->
+        <div class="mt-0.5 flex items-baseline justify-center gap-2">
+          <span id="header-current-weight" class="text-2xl sm:text-4xl font-black tracking-tight text-amber-300 tabular-nums drop-shadow-xs">
+            127,00 kg
+          </span>
+        </div>
+
+        <!-- Metriche sintetiche: variazione netta da 127 kg e distanza da 117 kg (-10 kg) -->
+        <div class="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm font-medium">
+          <span id="header-net-change" class="inline-flex items-center gap-1 font-semibold text-slate-300 tabular-nums">
+            Variazione: 0,00 kg
+          </span>
+          <span class="text-amber-500/50" aria-hidden="true">•</span>
+          <span id="header-remaining-goal" class="inline-flex items-center gap-1 font-semibold text-amber-200 tabular-nums">
+            Mancano 10,00 kg a 117,0 kg
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENITORE PRINCIPALE DELL'APPLICAZIONE                               -->
+  <!-- ===================================================================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+
+    <!-- TITOLO PRINCIPALE E OBIETTIVO -10 KG -->
+    <section class="bg-slate-900/90 rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-xl shadow-black/30">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35 mb-2">
+            <span>OBIETTIVO -10 KG</span>
+            <span class="text-amber-100/80">127,0 kg → 117,0 kg</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Deficit verso i <span class="text-amber-400">-10Kg</span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-300">
+            Monitoraggio quotidiano del deficit calorico e stima del peso con conversione personalizzata:
+            <strong class="text-amber-300 font-semibold">9.000 kcal = 1 kg</strong>.
+          </p>
+        </div>
+
+        <!-- Riepilogo rapido parametri & azioni -->
+        <div class="flex flex-wrap items-center gap-2 self-start md:self-center">
+          <button
+            type="button"
+            id="btn-jump-today"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer shadow-sm shadow-amber-500/20"
+          >
+            Vai a oggi
+          </button>
+          <button
+            type="button"
+            id="btn-reset-data"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-700/60 transition cursor-pointer"
+          >
+            Reset dati
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra di avanzamento verso l'obiettivo -10 kg (117,0 kg) -->
+      <div class="mt-5 pt-4 border-t border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+          <span class="font-semibold text-slate-200">
+            Avanzamento verso <span class="font-bold text-amber-300">117,0 kg</span> (partenza <span class="font-bold text-white">127,0 kg</span>)
+          </span>
+          <span id="goal-progress-pct" class="font-extrabold text-amber-300 tabular-nums">
+            0,0% completato
+          </span>
+        </div>
+        <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div
+            id="goal-progress-bar"
+            class="h-full bg-gradient-to-r from-amber-400 via-yellow-400 to-emerald-400 rounded-full transition-all duration-300"
+            style="width: 0%;"
+          ></div>
+        </div>
+        <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-medium tabular-nums">
+          <span>Partenza: 127,0 kg</span>
+          <span id="goal-progress-caption">0,00 kg persi su 10,00 kg</span>
+          <span>Target: 117,0 kg</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GRIGLIA PRINCIPALE: INSERIMENTO GIORNALIERO + PESO MANUALE & BASE     -->
+    <!-- ===================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- COLONNA SINISTRA (7/12): INSERIMENTO GIORNALIERO & RISULTATO VERDE/ROSSO -->
+      <section class="lg:col-span-7 bg-slate-900/90 rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-xl shadow-black/30 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Registro giornaliero</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Inserisci attività ed energie assunte per calcolare deficit e impatto sul peso.</p>
+          </div>
+
+          <!-- Selettore data del giorno -->
+          <div class="flex items-center gap-2">
+            <label for="entry-date" class="text-xs font-semibold text-amber-300 whitespace-nowrap">Giorno:</label>
+            <input
+              type="date"
+              id="entry-date"
+              class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Form dati calorici giornalieri -->
+        <form id="daily-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Calorie da attività -->
+            <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+              <label for="activity-kcal" class="block text-xs font-bold uppercase tracking-wide text-amber-300 mb-1.5">
+                Calorie da attività (kcal)
+              </label>
+              <input
+                type="number"
+                id="activity-kcal"
+                min="0"
+                max="15000"
+                step="1"
+                placeholder="es. 450"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition tabular-nums"
+              />
+              <p class="mt-1 text-[11px] text-slate-400">Calorie bruciate con movimento o allenamento.</p>
+            </div>
+
+            <!-- Calorie ingerite -->
+            <div class="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800">
+              <label for="intake-kcal" class="block text-xs font-bold uppercase tracking-wide text-amber-300 mb-1.5">
+                Calorie ingerite (kcal)
+              </label>
+              <input
+                type="number"
+                id="intake-kcal"
+                min="0"
+                max="20000"
+                step="1"
+                placeholder="es. 1950"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition tabular-nums"
+              />
+              <p class="mt-1 text-[11px] text-slate-400">Totale kcal assunte con pasti e bevande.</p>
+            </div>
+          </div>
+
+          <!-- Dettaglio trasparente del calcolo giornaliero -->
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-slate-400">Dispendio base / BMR configurato:</span>
+              <span id="calc-bmr-display" class="font-bold text-slate-200 tabular-nums">1.800 kcal</span>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-slate-400">Dispendio totale stimato (Base + Attività):</span>
+              <span id="calc-tdee-display" class="font-bold text-amber-300 tabular-nums">1.800 kcal</span>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-slate-400">Calorie ingerite:</span>
+              <span id="calc-intake-display" class="font-bold text-white tabular-nums">0 kcal</span>
+            </div>
+            <div class="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="text-xs sm:text-sm font-bold text-slate-200">
+                Bilancio giornaliero (Dispendio − Ingerite):
+              </span>
+              <span id="calc-deficit-kcal" class="text-base sm:text-lg font-black tabular-nums text-amber-300">
+                0 kcal (Pareggio)
+              </span>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs sm:text-sm">
+              <span class="text-slate-400 font-medium">
+                Impatto stimato sul peso vs giorno precedente (su 9.000 kcal/kg):
+              </span>
+              <span id="calc-weight-impact" class="font-extrabold tabular-nums text-slate-200">
+                0,000 kg (0 g)
+              </span>
+            </div>
+          </div>
+
+          <!-- PULSANTE BEN EVIDENZIATO DEL RISULTATO QUOTIDIANO (VERDE = DEFICIT, ROSSO = AUMENTO) -->
+          <div>
+            <button
+              type="button"
+              id="daily-result-button"
+              title="Clicca per salvare i dati del giorno selezionato"
+              class="result-btn-transition w-full rounded-2xl px-4 py-4 border-2 text-center cursor-pointer shadow-lg flex flex-col items-center justify-center gap-1 bg-slate-800/90 border-amber-400/40 text-amber-100 hover:bg-slate-800"
+            >
+              <span id="daily-result-badge" class="text-xs font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">
+                IN ATTESA DI DATI GIORNALIERI
+              </span>
+              <span id="daily-result-main" class="text-lg sm:text-2xl font-black tracking-tight tabular-nums">
+                Inserisci attività e calorie ingerite
+              </span>
+              <span id="daily-result-sub" class="text-xs sm:text-sm font-semibold opacity-90 tabular-nums">
+                Clicca qui per salvare la giornata nel registro
+              </span>
+            </button>
+          </div>
+
+          <!-- Azioni form -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              type="submit"
+              id="btn-save-day"
+              class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold shadow-sm transition cursor-pointer"
+            >
+              Salva giornata
+            </button>
+            <button
+              type="button"
+              id="btn-clear-day"
+              class="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-200 border border-slate-700 text-sm font-semibold transition cursor-pointer"
+            >
+              Pulisci campi
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- COLONNA DESTRA (5/12): INSERIMENTO MANUALE PESO & METABOLISMO BASE -->
+      <aside class="lg:col-span-5 space-y-6">
+
+        <!-- Card Inserimento Manuale del Peso -->
+        <section class="bg-slate-900/90 rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-xl shadow-black/30 space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Inserimento manuale del peso</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Aggiorna il peso reale (es. sulla bilancia) per la data selezionata: ricalcola subito la stima in tempo reale, lo storico e la distanza dai -10 kg.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="manual-weight-input" class="block text-xs font-bold uppercase tracking-wide text-amber-300 mb-1.5">
+                Peso reale misurato (kg)
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="number"
+                  id="manual-weight-input"
+                  min="30"
+                  max="350"
+                  step="0.01"
+                  placeholder="es. 127.00"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-950 focus:bg-slate-900 text-base font-extrabold text-amber-300 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition tabular-nums"
+                />
+                <button
+                  type="button"
+                  id="btn-apply-manual-weight"
+                  class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold shadow-sm transition cursor-pointer whitespace-nowrap"
+                >
+                  Aggiorna peso
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs bg-amber-400/10 border border-amber-400/25 rounded-xl px-3 py-2.5 text-amber-200">
+              <span>Peso iniziale di riferimento:</span>
+              <span class="font-extrabold text-amber-300 tabular-nums">127,00 kg (Target: 117,00 kg)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card Parametri Calcolo (Dispendio Base & Conversione) -->
+        <section class="bg-slate-900/90 rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-xl shadow-black/30 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Dispendio basale / base</h2>
+              <p class="text-xs text-slate-400">Sommato alle calorie da attività per il dispendio giornaliero.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold tabular-nums whitespace-nowrap">
+              9.000 kcal = 1 kg
+            </span>
+          </div>
+
+          <div>
+            <label for="bmr-input" class="block text-xs font-bold uppercase tracking-wide text-amber-300 mb-1.5">
+              Calorie base giornaliere (kcal/giorno)
+            </label>
+            <div class="flex gap-2">
+              <input
+                type="number"
+                id="bmr-input"
+                min="800"
+                max="6000"
+                step="10"
+                value="1800"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-950 focus:bg-slate-900 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-400 transition tabular-nums"
+              />
+              <button
+                type="button"
+                id="btn-save-bmr"
+                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition cursor-pointer whitespace-nowrap"
+              >
+                Applica
+              </button>
+            </div>
+          </div>
+
+          <!-- Box feedback / notifiche non bloccanti (niente alert/confirm) -->
+          <div id="status-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold border transition"></div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STORICO GIORNALIERO: TABELLA / LISTA CON STATO VERDE E ROSSO          -->
+    <!-- ===================================================================== -->
+    <section class="bg-slate-900/90 rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-xl shadow-black/30 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Storico giornaliero e andamento del peso</h2>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Ogni riga mostra deficit/surplus in kcal, variazione stimata rispetto al giorno precedente e esito visivo.
+          </p>
+        </div>
+        <div class="text-xs font-semibold text-amber-300" id="history-count-label">
+          0 giorni registrati
+        </div>
+      </div>
+
+      <!-- Contenitore responsivo per tabella su desktop e card su mobile -->
+      <div id="history-container" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Modale di conferma custom (sostituisce confirm() in modo sicuro e accessibile) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+    <div class="bg-slate-900 rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-700 shadow-2xl space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-amber-300">Conferma azione</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-300 leading-relaxed">
+        Sei sicuro di voler procedere?
+      </p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          type="button"
+          id="confirm-modal-cancel"
+          class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-950 hover:bg-slate-800 text-sm font-semibold text-slate-200 cursor-pointer"
+        >
+          Annulla
+        </button>
+        <button
+          type="button"
+          id="confirm-modal-ok"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-bold text-white cursor-pointer"
+        >
+          Conferma
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGICA APPLICATIVA JAVASCRIPT (STATO, CALCOLI, PERSISTENZA, UI)       -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Costanti del dominio applicativo
+      const STORAGE_KEY = 'deficit_verso_i_10kg_state_v1';
+      const INITIAL_WEIGHT_KG = 127.0;
+      const TARGET_WEIGHT_KG = 117.0; // -10 kg rispetto a 127,0 kg
+      const TOTAL_GOAL_LOSS_KG = INITIAL_WEIGHT_KG - TARGET_WEIGHT_KG; // 10.0 kg
+      const KCAL_PER_KG = 9000.0; // 9.000 kcal di deficit = 1 kg perso
+      const DEFAULT_BMR = 1800;
+
+      /**
+       * Restituisce la data locale odierna in formato YYYY-MM-DD.
+       * @returns {string}
+       */
+      function getTodayISO() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      /**
+       * Formatta una data YYYY-MM-DD in formato leggibile italiano.
+       * @param {string} isoDate
+       * @returns {string}
+       */
+      function formatDateIT(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (Number.isNaN(dateObj.getTime())) return isoDate;
+        return dateObj.toLocaleDateString('it-IT', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      /**
+       * Formatta un numero con virgola italiana e numero di decimali specificato.
+       * @param {number} val
+       * @param {number} decimals
+       * @param {boolean} withSign
+       * @returns {string}
+       */
+      function formatNumberIT(val, decimals = 2, withSign = false) {
+        const num = Number.isFinite(val) ? val : 0;
+        const absFormatted = Math.abs(num).toLocaleString('it-IT', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        if (withSign) {
+          if (num > 0.000001) return `+${absFormatted}`;
+          if (num < -0.000001) return `-${absFormatted}`;
+        } else if (num < -0.000001) {
+          return `-${absFormatted}`;
+        }
+        return absFormatted;
+      }
+
+      /**
+       * Stato predefinito iniziale: parte da oggi a 127,00 kg per avere un punto di partenza chiaro.
+       */
+      function createDefaultState() {
+        const today = getTodayISO();
+        return {
+          baseKcal: DEFAULT_BMR,
+          selectedDate: today,
+          entries: [
+            {
+              date: today,
+              activityKcal: 0,
+              intakeKcal: 0,
+              manualWeightKg: INITIAL_WEIGHT_KG
+            }
+          ]
+        };
+      }
+
+      /**
+       * Carica lo stato da localStorage in modo sicuro con try/catch.
+       */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.entries)) {
+            return createDefaultState();
+          }
+          const sanitizedEntries = parsed.entries
+            .filter(item => item && typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+            .map(item => ({
+              date: item.date,
+              activityKcal: Math.max(0, Number(item.activityKcal) || 0),
+              intakeKcal: Math.max(0, Number(item.intakeKcal) || 0),
+              manualWeightKg:
+                item.manualWeightKg !== null &&
+                item.manualWeightKg !== undefined &&
+                item.manualWeightKg !== '' &&
+                Number.isFinite(Number(item.manualWeightKg))
+                  ? Number(item.manualWeightKg)
+                  : null
+            }));
+
+          if (sanitizedEntries.length === 0) {
+            return createDefaultState();
+          }
+
+          const baseKcal = Math.max(500, Math.min(8000, Number(parsed.baseKcal) || DEFAULT_BMR));
+          const selectedDate =
+            typeof parsed.selectedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.selectedDate)
+              ? parsed.selectedDate
+              : getTodayISO();
+
+          return {
+            baseKcal,
+            selectedDate,
+            entries: sanitizedEntries
+          };
+        } catch (err) {
+          console.error('Errore nel caricamento dei dati salvati:', err);
+          return createDefaultState();
+        }
+      }
+
+      /**
+       * Salva lo stato in localStorage con gestione errori.
+       */
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Errore nel salvataggio su localStorage:', err);
+          showStatusBanner('Impossibile salvare automaticamente nel browser (spazio o restrizioni).', 'error');
+        }
+      }
+
+      let appState = loadState();
+      let pendingConfirmCallback = null;
+
+      // Riferimenti DOM
+      const dom = {
+        headerWeight: document.getElementById('header-current-weight'),
+        headerSourceTag: document.getElementById('live-source-tag'),
+        headerNetChange: document.getElementById('header-net-change'),
+        headerRemainingGoal: document.getElementById('header-remaining-goal'),
+        goalProgressPct: document.getElementById('goal-progress-pct'),
+        goalProgressBar: document.getElementById('goal-progress-bar'),
+        goalProgressCaption: document.getElementById('goal-progress-caption'),
+        entryDate: document.getElementById('entry-date'),
+        activityKcal: document.getElementById('activity-kcal'),
+        intakeKcal: document.getElementById('intake-kcal'),
+        calcBmrDisplay: document.getElementById('calc-bmr-display'),
+        calcTdeeDisplay: document.getElementById('calc-tdee-display'),
+        calcIntakeDisplay: document.getElementById('calc-intake-display'),
+        calcDeficitKcal: document.getElementById('calc-deficit-kcal'),
+        calcWeightImpact: document.getElementById('calc-weight-impact'),
+        dailyResultButton: document.getElementById('daily-result-button'),
+        dailyResultBadge: document.getElementById('daily-result-badge'),
+        dailyResultMain: document.getElementById('daily-result-main'),
+        dailyResultsub: document.getElementById('daily-result-sub'),
+        dailyForm: document.getElementById('daily-form'),
+        btnSaveDay: document.getElementById('btn-save-day'),
+        btnClearDay: document.getElementById('btn-clear-day'),
+        manualWeightInput: document.getElementById('manual-weight-input'),
+        btnApplyManualWeight: document.getElementById('btn-apply-manual-weight'),
+        bmrInput: document.getElementById('bmr-input'),
+        btnSaveBmr: document.getElementById('btn-save-bmr'),
+        btnJumpToday: document.getElementById('btn-jump-today'),
+        btnResetData: document.getElementById('btn-reset-data'),
+        statusBanner: document.getElementById('status-banner'),
+        historyContainer: document.getElementById('history-container'),
+        historyCountLabel: document.getElementById('history-count-label'),
+        confirmModal: document.getElementById('confirm-modal'),
+        confirmModalTitle: document.getElementById('confirm-modal-title'),
+        confirmModalText: document.getElementById('confirm-modal-text'),
+        confirmModalCancel: document.getElementById('confirm-modal-cancel'),
+        confirmModalOk: document.getElementById('confirm-modal-ok')
+      };
+
+      /**
+       * Mostra un messaggio di feedback non invasivo nell'interfaccia.
+       * @param {string} message
+       * @param {'success'|'error'|'info'} type
+       */
+      function showStatusBanner(message, type = 'info') {
+        if (!dom.statusBanner) return;
+        dom.statusBanner.classList.remove(
+          'hidden',
+          'bg-emerald-950/80', 'text-emerald-200', 'border-emerald-600/60',
+          'bg-rose-950/80', 'text-rose-200', 'border-rose-600/60',
+          'bg-amber-400/15', 'text-amber-200', 'border-amber-400/40'
+        );
+        if (type === 'success') {
+          dom.statusBanner.classList.add('bg-emerald-950/80', 'text-emerald-200', 'border-emerald-600/60');
+        } else if (type === 'error') {
+          dom.statusBanner.classList.add('bg-rose-950/80', 'text-rose-200', 'border-rose-600/60');
+        } else {
+          dom.statusBanner.classList.add('bg-amber-400/15', 'text-amber-200', 'border-amber-400/40');
+        }
+        dom.statusBanner.textContent = message;
+      }
+
+      /**
+       * Apre una finestra modale di conferma custom (mai confirm()).
+       */
+      function openConfirmModal(title, text, onConfirm) {
+        pendingConfirmCallback = onConfirm;
+        dom.confirmModalTitle.textContent = title;
+        dom.confirmModalText.textContent = text;
+        dom.confirmModal.classList.remove('hidden');
+        dom.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmCallback = null;
+        dom.confirmModal.classList.add('hidden');
+        dom.confirmModal.classList.remove('flex');
+      }
+
+      /**
+       * Calcola l'intera serie cronologica ordinata per data (dal più vecchio al più recente):
+       * - Dispendio Totale = Base + Calorie Attività
+       * - Deficit Calorico = Dispendio Totale - Calorie Ingerite
+       *   (deficitKcal > 0 => deficit calorico => calo di peso stimato)
+       *   (deficitKcal < 0 => surplus/eccesso calorico => aumento di peso stimato)
+       * - Variazione peso rispetto al giorno precedente = -deficitKcal / 9000 (in kg)
+       * - Se un giorno ha un peso manuale salvato, il peso stimato di quel giorno diventa
+       *   il peso manuale e i giorni successivi ripartono da quel valore.
+       */
+      function computeSeries(state) {
+        const sorted = [...state.entries].sort((a, b) => a.date.localeCompare(b.date));
+        let runningWeight = INITIAL_WEIGHT_KG;
+        const computed = [];
+
+        for (let i = 0; i < sorted.length; i++) {
+          const item = sorted[i];
+          const prevWeight = i === 0 ? INITIAL_WEIGHT_KG : computed[i - 1].estimatedWeightKg;
+          const totalExpenditureKcal = state.baseKcal + item.activityKcal;
+          const deficitKcal = totalExpenditureKcal - item.intakeKcal;
+
+          // Se il giorno ha un peso manuale esplicito, aggiorna il peso corrente da quel valore
+          const hasManual = typeof item.manualWeightKg === 'number' && Number.isFinite(item.manualWeightKg);
+          let estimatedWeightKg;
+          let deltaWeightKg;
+
+          if (hasManual) {
+            estimatedWeightKg = item.manualWeightKg;
+            // Se ci sono calorie inserite, mostriamo anche l'impatto teorico del deficit calorico,
+            // mentre la variazione effettiva di peso rispetto al giorno precedente è la differenza reale/stimata.
+            deltaWeightKg = estimatedWeightKg - prevWeight;
+          } else {
+            // Impatto teorico del deficit calorico: -deficitKcal / 9000 kg
+            deltaWeightKg = -deficitKcal / KCAL_PER_KG;
+            estimatedWeightKg = prevWeight + deltaWeightKg;
+          }
+
+          // Calcoliamo anche l'impatto puro del deficit calorico giornaliero in kg e grammi
+          const calorieImpactKg = -deficitKcal / KCAL_PER_KG;
+          const calorieImpactGrams = calorieImpactKg * 1000;
+
+          computed.push({
+            date: item.date,
+            activityKcal: item.activityKcal,
+            intakeKcal: item.intakeKcal,
+            baseKcal: state.baseKcal,
+            totalExpenditureKcal,
+            deficitKcal,
+            manualWeightKg: hasManual ? item.manualWeightKg : null,
+            isManualAnchor: hasManual,
+            prevWeightKg: prevWeight,
+            estimatedWeightKg,
+            deltaWeightKg,
+            calorieImpactKg,
+            calorieImpactGrams
+          });
+
+          runningWeight = estimatedWeightKg;
+        }
+
+        const latest = computed.length > 0 ? computed[computed.length - 1] : null;
+        const currentWeightKg = latest ? latest.estimatedWeightKg : runningWeight;
+        const isCurrentManual = latest ? latest.isManualAnchor : false;
+
+        return {
+          rows: computed,
+          currentWeightKg,
+          isCurrentManual
+        };
+      }
+
+      /**
+       * Aggiorna la barra fissa in alto al centro e l'avanzamento verso -10 kg (117,0 kg).
+       */
+      function renderTopAndGoal(seriesResult) {
+        const currentWeight = seriesResult.currentWeightKg;
+        const netChangeFromStart = currentWeight - INITIAL_WEIGHT_KG; // negativo = perdita di peso
+        const remainingToTarget = currentWeight - TARGET_WEIGHT_KG; // positivo = manca ancora per arrivare a 117 kg
+        const lostSoFar = Math.max(0, INITIAL_WEIGHT_KG - currentWeight);
+        const progressPct = Math.max(0, Math.min(100, (lostSoFar / TOTAL_GOAL_LOSS_KG) * 100));
+
+        // Peso in alto al centro
+        dom.headerWeight.textContent = `${formatNumberIT(currentWeight, 2)} kg`;
+        dom.headerSourceTag.textContent = seriesResult.isCurrentManual ? 'PESO REALE' : 'STIMA CALORICA';
+
+        // Variazione netta rispetto ai 127,0 kg
+        if (Math.abs(netChangeFromStart) < 0.005) {
+          dom.headerNetChange.textContent = 'Variazione: 0,00 kg da 127,0 kg';
+          dom.headerNetChange.className = 'inline-flex items-center gap-1 font-semibold text-slate-300 tabular-nums';
+        } else if (netChangeFromStart < 0) {
+          dom.headerNetChange.textContent = `Variazione: ${formatNumberIT(netChangeFromStart, 2, true)} kg da 127,0 kg`;
+          dom.headerNetChange.className = 'inline-flex items-center gap-1 font-bold text-emerald-400 tabular-nums';
+        } else {
+          dom.headerNetChange.textContent = `Variazione: ${formatNumberIT(netChangeFromStart, 2, true)} kg da 127,0 kg`;
+          dom.headerNetChange.className = 'inline-flex items-center gap-1 font-bold text-rose-400 tabular-nums';
+        }
+
+        // Distanza rimanente dai -10 kg (117,0 kg)
+        if (remainingToTarget <= 0.005) {
+          dom.headerRemainingGoal.textContent = 'Obiettivo -10 kg (117,0 kg) raggiunto!';
+          dom.headerRemainingGoal.className = 'inline-flex items-center gap-1 font-extrabold text-amber-300 tabular-nums';
+        } else {
+          dom.headerRemainingGoal.textContent = `Mancano ${formatNumberIT(remainingToTarget, 2)} kg a 117,0 kg`;
+          dom.headerRemainingGoal.className = 'inline-flex items-center gap-1 font-semibold text-amber-200 tabular-nums';
+        }
+
+        // Barra progresso -10 kg
+        dom.goalProgressPct.textContent = `${formatNumberIT(progressPct, 1)}% completato`;
+        dom.goalProgressBar.style.width = `${progressPct}%`;
+        dom.goalProgressCaption.textContent = `${formatNumberIT(lostSoFar, 2)} kg persi su ${formatNumberIT(TOTAL_GOAL_LOSS_KG, 2)} kg`;
+      }
+
+      /**
+       * Aggiorna il calcolo in tempo reale del form giornaliero e colora il pulsante di esito
+       * in VERDE se c'è stato deficit calorico (> 0) o ROSSO se c'è stato aumento/surplus (< 0).
+       */
+      function renderLiveDailyCalculator() {
+        const activity = Math.max(0, Number(dom.activityKcal.value) || 0);
+        const intake = Math.max(0, Number(dom.intakeKcal.value) || 0);
+        const base = appState.baseKcal;
+        const totalExpenditure = base + activity;
+        const deficitKcal = totalExpenditure - intake;
+        const weightImpactKg = -deficitKcal / KCAL_PER_KG;
+        const weightImpactGrams = weightImpactKg * 1000;
+
+        dom.calcBmrDisplay.textContent = `${formatNumberIT(base, 0)} kcal`;
+        dom.calcTdeeDisplay.textContent = `${formatNumberIT(totalExpenditure, 0)} kcal`;
+        dom.calcIntakeDisplay.textContent = `${formatNumberIT(intake, 0)} kcal`;
+
+        const hasAnyInput =
+          (dom.activityKcal.value !== '' && Number(dom.activityKcal.value) > 0) ||
+          (dom.intakeKcal.value !== '' && Number(dom.intakeKcal.value) > 0);
+
+        // Reset classi pulsante risultato quotidiano
+        dom.dailyResultButton.classList.remove(
+          'bg-slate-800/90', 'border-amber-400/40', 'text-amber-100', 'hover:bg-slate-800',
+          'bg-emerald-600', 'border-emerald-400', 'text-white', 'hover:bg-emerald-500',
+          'bg-rose-600', 'border-rose-400', 'text-white', 'hover:bg-rose-500',
+          'bg-amber-500', 'border-amber-300', 'text-slate-950', 'hover:bg-amber-400'
+        );
+
+        dom.dailyResultBadge.classList.remove(
+          'bg-amber-400/20', 'text-amber-300',
+          'bg-emerald-950/45', 'text-emerald-100',
+          'bg-rose-950/45', 'text-rose-100',
+          'bg-slate-950/25', 'text-slate-950'
+        );
+
+        if (!hasAnyInput && Math.abs(deficitKcal) < 0.5) {
+          dom.calcDeficitKcal.textContent = '0 kcal (In attesa dati)';
+          dom.calcDeficitKcal.className = 'text-base sm:text-lg font-black tabular-nums text-amber-300';
+          dom.calcWeightImpact.textContent = '0,000 kg (0 g)';
+          dom.calcWeightImpact.className = 'font-extrabold tabular-nums text-slate-200';
+
+          dom.dailyResultButton.classList.add('bg-slate-800/90', 'border-amber-400/40', 'text-amber-100', 'hover:bg-slate-800');
+          dom.dailyResultBadge.classList.add('bg-amber-400/20', 'text-amber-300');
+          dom.dailyResultBadge.textContent = 'RISULTATO GIORNALIERO';
+          dom.dailyResultMain.textContent = 'Inserisci calorie attività e ingerite';
+          dom.dailyResultsub.textContent = 'Verde = Deficit (calo peso) • Rosso = Surplus (aumento peso)';
+          return;
+        }
+
+        if (deficitKcal > 0) {
+          // DEFICIT CALORICO -> VERDE
+          dom.calcDeficitKcal.textContent = `Deficit di +${formatNumberIT(deficitKcal, 0)} kcal`;
+          dom.calcDeficitKcal.className = 'text-base sm:text-lg font-black tabular-nums text-emerald-400';
+
+          dom.calcWeightImpact.textContent = `${formatNumberIT(weightImpactKg, 3, true)} kg (${formatNumberIT(weightImpactGrams, 1, true)} g)`;
+          dom.calcWeightImpact.className = 'font-extrabold tabular-nums text-emerald-400';
+
+          dom.dailyResultButton.classList.add('bg-emerald-600', 'border-emerald-400', 'text-white', 'hover:bg-emerald-500');
+          dom.dailyResultBadge.classList.add('bg-emerald-950/45', 'text-emerald-100');
+          dom.dailyResultBadge.textContent = 'DEFICIT CALORICO • PERDITA DI PESO STIMATA';
+          dom.dailyResultMain.textContent = `Deficit +${formatNumberIT(deficitKcal, 0)} kcal (${formatNumberIT(weightImpactKg, 3, true)} kg)`;
+          dom.dailyResultsub.textContent = `Impatto stimato: ${formatNumberIT(weightImpactGrams, 1, true)} g • Clicca per salvare il giorno`;
+        } else if (deficitKcal < 0) {
+          // AUMENTO / SURPLUS CALORICO -> ROSSO
+          const surplusKcal = Math.abs(deficitKcal);
+          dom.calcDeficitKcal.textContent = `Eccesso / Surplus di -${formatNumberIT(surplusKcal, 0)} kcal`;
+          dom.calcDeficitKcal.className = 'text-base sm:text-lg font-black tabular-nums text-rose-400';
+
+          dom.calcWeightImpact.textContent = `${formatNumberIT(weightImpactKg, 3, true)} kg (${formatNumberIT(weightImpactGrams, 1, true)} g)`;
+          dom.calcWeightImpact.className = 'font-extrabold tabular-nums text-rose-400';
+
+          dom.dailyResultButton.classList.add('bg-rose-600', 'border-rose-400', 'text-white', 'hover:bg-rose-500');
+          dom.dailyResultBadge.classList.add('bg-rose-950/45', 'text-rose-100');
+          dom.dailyResultBadge.textContent = 'NESSUN DEFICIT • AUMENTO DI PESO STIMATO';
+          dom.dailyResultMain.textContent = `Surplus -${formatNumberIT(surplusKcal, 0)} kcal (${formatNumberIT(weightImpactKg, 3, true)} kg)`;
+          dom.dailyResultsub.textContent = `Impatto stimato: ${formatNumberIT(weightImpactGrams, 1, true)} g • Clicca per salvare il giorno`;
+        } else {
+          // PAREGGIO ESATTO (0 kcal) -> GIALLO/AMBRA
+          dom.calcDeficitKcal.textContent = '0 kcal (Pareggio energetico)';
+          dom.calcDeficitKcal.className = 'text-base sm:text-lg font-black tabular-nums text-amber-300';
+          dom.calcWeightImpact.textContent = '0,000 kg (0,0 g)';
+          dom.calcWeightImpact.className = 'font-extrabold tabular-nums text-amber-300';
+
+          dom.dailyResultButton.classList.add('bg-amber-500', 'border-amber-300', 'text-slate-950', 'hover:bg-amber-400');
+          dom.dailyResultBadge.classList.add('bg-slate-950/25', 'text-slate-950');
+          dom.dailyResultBadge.textContent = 'PAREGGIO CALORICO (0 KCAL)';
+          dom.dailyResultMain.textContent = '0 kcal di bilancio (0,000 kg)';
+          dom.dailyResultsub.textContent = 'Clicca per salvare la giornata nel registro';
+        }
+      }
+
+      /**
+       * Renderizza la tabella/lista dello storico giornaliero con badge verde/rosso/giallo.
+       */
+      function renderHistory(seriesResult) {
+        const rowsDesc = [...seriesResult.rows].reverse();
+        dom.historyCountLabel.textContent = `${rowsDesc.length} ${rowsDesc.length === 1 ? 'giorno registrato' : 'giorni registrati'}`;
+
+        if (rowsDesc.length === 0) {
+          dom.historyContainer.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-400">
+              Nessun giorno registrato. Seleziona una data e inserisci attività e calorie ingerite.
+            </div>
+          `;
+          return;
+        }
+
+        // Costruiamo una tabella responsiva per schermi medi/grandi e card compatte su mobile
+        const tableRowsHtml = rowsDesc.map(row => {
+          const isSelected = row.date === appState.selectedDate;
+          const isDeficit = row.deficitKcal > 0;
+          const isSurplus = row.deficitKcal < 0;
+
+          let statusBadgeHtml = '';
+          if (isDeficit) {
+            statusBadgeHtml = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shadow-xs">
+                <span>DEFICIT</span>
+                <span>+${formatNumberIT(row.deficitKcal, 0)} kcal</span>
+              </span>
+            `;
+          } else if (isSurplus) {
+            statusBadgeHtml = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold shadow-xs">
+                <span>AUMENTO</span>
+                <span>${formatNumberIT(row.deficitKcal, 0)} kcal</span>
+              </span>
+            `;
+          } else {
+            statusBadgeHtml = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">
+                <span>PAREGGIO</span>
+                <span>0 kcal</span>
+              </span>
+            `;
+          }
+
+          const weightDeltaText = `${formatNumberIT(row.deltaWeightKg, 3, true)} kg (${formatNumberIT(row.deltaWeightKg * 1000, 0, true)} g)`;
+          const deltaClass =
+            row.deltaWeightKg < -0.0005
+              ? 'text-emerald-400 font-bold'
+              : row.deltaWeightKg > 0.0005
+              ? 'text-rose-400 font-bold'
+              : 'text-amber-300 font-semibold';
+
+          const manualTag = row.isManualAnchor
+            ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">REALE</span>`
+            : `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-semibold">STIMA</span>`;
+
+          return `
+            <tr class="${isSelected ? 'bg-amber-400/10' : 'hover:bg-slate-800/50'} border-b border-slate-800 transition">
+              <td class="py-3 px-3 text-xs sm:text-sm font-bold text-white whitespace-nowrap">
+                ${formatDateIT(row.date)}
+                ${isSelected ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold">SELEZIONATO</span>' : ''}
+              </td>
+              <td class="py-3 px-3 text-xs sm:text-sm font-semibold text-slate-300 tabular-nums whitespace-nowrap">
+                ${formatNumberIT(row.activityKcal, 0)} kcal
+              </td>
+              <td class="py-3 px-3 text-xs sm:text-sm font-semibold text-slate-300 tabular-nums whitespace-nowrap">
+                ${formatNumberIT(row.intakeKcal, 0)} kcal
+              </td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                ${statusBadgeHtml}
+              </td>
+              <td class="py-3 px-3 text-xs sm:text-sm tabular-nums whitespace-nowrap ${deltaClass}">
+                ${weightDeltaText}
+              </td>
+              <td class="py-3 px-3 text-xs sm:text-sm font-extrabold text-amber-300 tabular-nums whitespace-nowrap">
+                ${formatNumberIT(row.estimatedWeightKg, 2)} kg${manualTag}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-action="select"
+                    data-date="${row.date}"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-amber-300 text-xs font-semibold cursor-pointer transition"
+                  >
+                    Modifica
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-date="${row.date}"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/60 text-xs font-semibold cursor-pointer transition"
+                  >
+                    Elimina
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const mobileCardsHtml = rowsDesc.map(row => {
+          const isSelected = row.date === appState.selectedDate;
+          const isDeficit = row.deficitKcal > 0;
+          const isSurplus = row.deficitKcal < 0;
+
+          const bannerBg = isDeficit
+            ? 'bg-emerald-600 text-white'
+            : isSurplus
+            ? 'bg-rose-600 text-white'
+            : 'bg-amber-400 text-slate-950';
+
+          const statusLabel = isDeficit
+            ? `DEFICIT +${formatNumberIT(row.deficitKcal, 0)} kcal`
+            : isSurplus
+            ? `AUMENTO ${formatNumberIT(row.deficitKcal, 0)} kcal`
+            : 'PAREGGIO 0 kcal';
+
+          return `
+            <div class="rounded-xl border ${isSelected ? 'border-amber-400 ring-1 ring-amber-400' : 'border-slate-800'} bg-slate-950/80 overflow-hidden shadow-xs">
+              <div class="px-3.5 py-2 flex items-center justify-between gap-2 ${bannerBg}">
+                <span class="text-xs font-extrabold tracking-wide">${statusLabel}</span>
+                <span class="text-xs font-bold tabular-nums">
+                  ${formatNumberIT(row.deltaWeightKg, 3, true)} kg
+                </span>
+              </div>
+              <div class="p-3.5 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-white">${formatDateIT(row.date)}</span>
+                  <span class="font-extrabold text-sm text-amber-300 tabular-nums">
+                    ${formatNumberIT(row.estimatedWeightKg, 2)} kg ${row.isManualAnchor ? '(Reale)' : '(Stima)'}
+                  </span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800 text-slate-300 tabular-nums">
+                  <div>Attività: <strong class="text-white">${formatNumberIT(row.activityKcal, 0)} kcal</strong></div>
+                  <div>Ingerite: <strong class="text-white">${formatNumberIT(row.intakeKcal, 0)} kcal</strong></div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    data-action="select"
+                    data-date="${row.date}"
+                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-amber-300 font-semibold cursor-pointer"
+                  >
+                    Modifica
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    data-date="${row.date}"
+                    class="px-3 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/60 font-semibold cursor-pointer"
+                  >
+                    Elimina
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        dom.historyContainer.innerHTML = `
+          <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-950 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-amber-300/90">
+                  <th class="py-3 px-3">Data</th>
+                  <th class="py-3 px-3">Attività</th>
+                  <th class="py-3 px-3">Ingerite</th>
+                  <th class="py-3 px-3">Esito giornaliero</th>
+                  <th class="py-3 px-3">Impatto vs giorno prec.</th>
+                  <th class="py-3 px-3">Peso giorno</th>
+                  <th class="py-3 px-3 text-right">Azioni</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRowsHtml}
+              </tbody>
+            </table>
+          </div>
+          <div class="md:hidden space-y-3">
+            ${mobileCardsHtml}
+          </div>
+        `;
+      }
+
+      /**
+       * Carica nei campi del form i valori corrispondenti alla data selezionata.
+       */
+      function syncFormToSelectedDate(seriesResult) {
+        const targetDate = appState.selectedDate || getTodayISO();
+        dom.entryDate.value = targetDate;
+
+        const existing = appState.entries.find(e => e.date === targetDate);
+        const computedRow = seriesResult.rows.find(r => r.date === targetDate);
+
+        if (existing) {
+          dom.activityKcal.value = existing.activityKcal > 0 ? String(existing.activityKcal) : '';
+          dom.intakeKcal.value = existing.intakeKcal > 0 ? String(existing.intakeKcal) : '';
+          if (existing.manualWeightKg !== null && existing.manualWeightKg !== undefined) {
+            dom.manualWeightInput.value = String(existing.manualWeightKg);
+          } else if (computedRow) {
+            dom.manualWeightInput.value = computedRow.estimatedWeightKg.toFixed(2);
+          }
+        } else {
+          dom.activityKcal.value = '';
+          dom.intakeKcal.value = '';
+          dom.manualWeightInput.value = seriesResult.currentWeightKg.toFixed(2);
+        }
+
+        dom.bmrInput.value = String(appState.baseKcal);
+        renderLiveDailyCalculator();
+      }
+
+      /**
+       * Render completo di tutta l'applicazione.
+       */
+      function renderAll(shouldSyncForm = false) {
+        const seriesResult = computeSeries(appState);
+        renderTopAndGoal(seriesResult);
+        if (shouldSyncForm) {
+          syncFormToSelectedDate(seriesResult);
+        } else {
+          renderLiveDailyCalculator();
+        }
+        renderHistory(seriesResult);
+      }
+
+      /**
+       * Salva o aggiorna la voce relativa alla data selezionata.
+       */
+      function handleSaveDay() {
+        const dateVal = dom.entryDate.value || getTodayISO();
+        const activityVal = Math.max(0, Number(dom.activityKcal.value) || 0);
+        const intakeVal = Math.max(0, Number(dom.intakeKcal.value) || 0);
+
+        appState.selectedDate = dateVal;
+        const idx = appState.entries.findIndex(e => e.date === dateVal);
+
+        if (idx >= 0) {
+          appState.entries[idx] = {
+            ...appState.entries[idx],
+            date: dateVal,
+            activityKcal: activityVal,
+            intakeKcal: intakeVal
+          };
+        } else {
+          appState.entries.push({
+            date: dateVal,
+            activityKcal: activityVal,
+            intakeKcal: intakeVal,
+            manualWeightKg: null
+          });
+        }
+
+        saveState(appState);
+        renderAll(false);
+
+        const deficit = (appState.baseKcal + activityVal) - intakeVal;
+        if (deficit > 0) {
+          showStatusBanner(
+            `Salvato ${formatDateIT(dateVal)}: deficit di +${formatNumberIT(deficit, 0)} kcal (${formatNumberIT(-deficit / KCAL_PER_KG, 3, true)} kg stimati).`,
+            'success'
+          );
+        } else if (deficit < 0) {
+          showStatusBanner(
+            `Salvato ${formatDateIT(dateVal)}: surplus di ${formatNumberIT(deficit, 0)} kcal (${formatNumberIT(-deficit / KCAL_PER_KG, 3, true)} kg stimati).`,
+            'error'
+          );
+        } else {
+          showStatusBanner(`Salvato ${formatDateIT(dateVal)}: bilancio calorico in pareggio (0 kcal).`, 'info');
+        }
+      }
+
+      /**
+       * Applica il peso manuale inserito dall'utente e ricalcola tutta la serie e la distanza dai -10 kg.
+       */
+      function handleApplyManualWeight() {
+        const rawWeight = Number(dom.manualWeightInput.value);
+        if (!Number.isFinite(rawWeight) || rawWeight < 30 || rawWeight > 350) {
+          showStatusBanner('Inserisci un peso valido compreso tra 30 kg e 350 kg.', 'error');
+          return;
+        }
+
+        const dateVal = dom.entryDate.value || getTodayISO();
+        appState.selectedDate = dateVal;
+
+        const idx = appState.entries.findIndex(e => e.date === dateVal);
+        if (idx >= 0) {
+          appState.entries[idx].manualWeightKg = rawWeight;
+        } else {
+          appState.entries.push({
+            date: dateVal,
+            activityKcal: Math.max(0, Number(dom.activityKcal.value) || 0),
+            intakeKcal: Math.max(0, Number(dom.intakeKcal.value) || 0),
+            manualWeightKg: rawWeight
+          });
+        }
+
+        saveState(appState);
+        renderAll(false);
+        showStatusBanner(
+          `Peso aggiornato manualmente a ${formatNumberIT(rawWeight, 2)} kg per il ${formatDateIT(dateVal)}. Serie e obiettivo ricalcolati.`,
+          'success'
+        );
+      }
+
+      /**
+       * Aggiorna il dispendio base configurato.
+       */
+      function handleSaveBmr() {
+        const newBmr = Number(dom.bmrInput.value);
+        if (!Number.isFinite(newBmr) || newBmr < 500 || newBmr > 8000) {
+          showStatusBanner('Inserisci un dispendio base compreso tra 500 e 8.000 kcal.', 'error');
+          return;
+        }
+        appState.baseKcal = Math.round(newBmr);
+        saveState(appState);
+        renderAll(false);
+        showStatusBanner(`Dispendio base aggiornato a ${formatNumberIT(appState.baseKcal, 0)} kcal/giorno.`, 'info');
+      }
+
+      // Event Listeners
+      dom.dailyForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        handleSaveDay();
+      });
+
+      // Il pulsante grande verde/rosso del risultato quotidiano salva anch'esso la giornata
+      dom.dailyResultButton.addEventListener('click', function () {
+        handleSaveDay();
+      });
+
+      dom.activityKcal.addEventListener('input', renderLiveDailyCalculator);
+      dom.intakeKcal.addEventListener('input', renderLiveDailyCalculator);
+
+      dom.entryDate.addEventListener('change', function () {
+        appState.selectedDate = dom.entryDate.value || getTodayISO();
+        saveState(appState);
+        const seriesResult = computeSeries(appState);
+        syncFormToSelectedDate(seriesResult);
+        renderHistory(seriesResult);
+      });
+
+      dom.btnClearDay.addEventListener('click', function () {
+        dom.activityKcal.value = '';
+        dom.intakeKcal.value = '';
+        renderLiveDailyCalculator();
+      });
+
+      dom.btnApplyManualWeight.addEventListener('click', handleApplyManualWeight);
+      dom.manualWeightInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleApplyManualWeight();
+        }
+      });
+
+      dom.btnSaveBmr.addEventListener('click', handleSaveBmr);
+
+      dom.btnJumpToday.addEventListener('click', function () {
+        appState.selectedDate = getTodayISO();
+        saveState(appState);
+        renderAll(true);
+        showStatusBanner('Selezionata la data di oggi.', 'info');
+      });
+
+      dom.btnResetData.addEventListener('click', function () {
+        openConfirmModal(
+          'Reimpostare tutti i dati?',
+          'Verranno eliminati i giorni registrati e il peso ripartirà da 127,00 kg verso l\'obiettivo di 117,00 kg (-10 kg).',
+          function () {
+            appState = createDefaultState();
+            saveState(appState);
+            renderAll(true);
+            showStatusBanner('Dati reimpostati: partenza da 127,00 kg verso 117,00 kg (-10 kg).', 'info');
+          }
+        );
+      });
+
+      // Delegazione eventi su storico (Modifica / Elimina)
+      dom.historyContainer.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const dateTarget = btn.getAttribute('data-date');
+        if (!dateTarget) return;
+
+        if (action === 'select') {
+          appState.selectedDate = dateTarget;
+          saveState(appState);
+          renderAll(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (action === 'delete') {
+          openConfirmModal(
+            'Eliminare questo giorno?',
+            `Vuoi rimuovere la voce del ${formatDateIT(dateTarget)} dallo storico?`,
+            function () {
+              appState.entries = appState.entries.filter(item => item.date !== dateTarget);
+              if (appState.entries.length === 0) {
+                appState = createDefaultState();
+              } else if (appState.selectedDate === dateTarget) {
+                appState.selectedDate = appState.entries[appState.entries.length - 1].date;
+              }
+              saveState(appState);
+              renderAll(true);
+              showStatusBanner(`Voce del ${formatDateIT(dateTarget)} eliminata.`, 'info');
+            }
+          );
+        }
+      });
+
+      // Gestione modale conferma
+      dom.confirmModalCancel.addEventListener('click', closeConfirmModal);
+      dom.confirmModal.addEventListener('click', function (e) {
+        if (e.target === dom.confirmModal) closeConfirmModal();
+      });
+      dom.confirmModalOk.addEventListener('click', function () {
+        const fn = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Avvio iniziale
+      renderAll(true);
+    })();
+  </script>
+</body>
+</html>
